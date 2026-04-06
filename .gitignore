@@ -1,0 +1,7 @@
+venv/
+.env
+data/raw/
+data/output/
+__pycache__/
+*.pyc
+*.xlsx
