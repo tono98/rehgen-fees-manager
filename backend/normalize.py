@@ -10,7 +10,7 @@
 # una fila por transacción con el cliente asociado
 #
 # Columnas resultantes:
-# cuenta_cliente, nombre_cliente, fecha_factura, asiento,
+# cuenta_cliente, nombre_cliente, fecha_asiento, asiento,
 # factura, descripcion, fecha_vencimiento, importe, saldo
 #
 # Reglas de negocio:
@@ -91,7 +91,7 @@ def normalizar_informe(source):
             transaccion = {
                 "cuenta_cliente": cuenta_cliente,
                 "nombre_cliente": nombre_cliente,
-                "fecha_factura": pd.to_datetime(row[0]).normalize() if pd.notna(row[0]) else None,
+                "fecha_asiento": pd.to_datetime(row[0]).normalize() if pd.notna(row[0]) else None,
                 "asiento": row[1] if pd.notna(row[1]) else None,
                 "factura": row[2] if pd.notna(row[2]) else None,
                 "descripcion": row[4] if pd.notna(row[4]) else None,
@@ -108,7 +108,7 @@ def normalizar_informe(source):
     df_result = pd.DataFrame(transacciones)
 
     # Convertir columnas de fecha a tipo date (sin hora)
-    for col in ["fecha_factura", "fecha_vencimiento"]:
+    for col in ["fecha_asiento", "fecha_vencimiento"]:
         df_result[col] = pd.to_datetime(df_result[col]).dt.date
 
     return df_result

@@ -16,7 +16,7 @@ class HonorarioBase(BaseModel):
     cuenta_cliente: str
     factura: Optional[str] = None
     descripcion: Optional[str] = None
-    fecha_factura: Optional[date] = None
+    fecha_asiento: Optional[date] = None
     fecha_vencimiento: Optional[date] = None
     importe: Optional[float] = None
     saldo: Optional[float] = None

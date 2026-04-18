@@ -52,14 +52,14 @@ async def importar_honorarios(file: UploadFile = File(...)):
         honorario = {k: (None if pd.isna(v) else v) for k, v in honorario.items()}
 
         cursor.execute("""
-            INSERT IGNORE INTO honorarios (id, asiento, cuenta_cliente, factura, descripcion, fecha_factura, fecha_vencimiento, importe, saldo, estado, cups, instalacion_id, created_at, created_by, tipo)
+            INSERT IGNORE INTO honorarios (id, asiento, cuenta_cliente, factura, descripcion, fecha_asiento, fecha_vencimiento, importe, saldo, estado, cups, instalacion_id, created_at, created_by, tipo)
             VALUES (NULL, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NULL, NOW(), 'admin', %s)
         """, (
             honorario.get("asiento"),
             honorario.get("cuenta_cliente"),
             honorario.get("factura"),
             honorario.get("descripcion"),
-            honorario.get("fecha_factura"),
+            honorario.get("fecha_asiento"),
             honorario.get("fecha_vencimiento"),
             honorario.get("importe"),
             honorario.get("saldo"),
