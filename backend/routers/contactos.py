@@ -43,15 +43,16 @@ def create_contacto(contacto: ContactoBase):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO contactos (cliente_id, nombre, email, telefono, tipo, principal)
-        VALUES (%s, %s, %s, %s, %s, %s)
+        INSERT INTO contactos (cliente_id, nombre, email, telefono, tipo, principal, instalacion_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
     """, (
         contacto.cliente_id,
         contacto.nombre,
         contacto.email,
         contacto.telefono,
         contacto.tipo,
-        contacto.principal
+        contacto.principal,
+        contacto.instalacion_id
     ))
     conn.commit()
     cursor.close()

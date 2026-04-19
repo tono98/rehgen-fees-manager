@@ -30,7 +30,7 @@ class ContactoBase(BaseModel):
     telefono: Optional[str] = None
     tipo: Optional[str] = None
     principal: bool = False
-    instalacion: Optional[str] = None
+    instalacion_id: Optional[int] = None
 
 class InstalacionBase(BaseModel):
     cups: str
