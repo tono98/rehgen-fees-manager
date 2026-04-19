@@ -31,3 +31,10 @@ class ContactoBase(BaseModel):
     tipo: Optional[str] = None
     principal: bool = False
     instalacion: Optional[str] = None
+
+class InstalacionBase(BaseModel):
+    cups: str
+    cliente_id: int
+    nombre: str
+    activo: bool = True
+    observaciones: Optional[str] = None
