@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión Honorarios — Régimen Especial</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2333;
+    --border: #2a3045;
+    --text: #e8eaf0;
+    --text-muted: #6b7494;
+    --text-dim: #3d4560;
+    --accent: #4f8ef7;
+    --accent-hover: #3a7de8;
+    --danger: #e85d5d;
+    --warning: #f0a500;
+    --success: #2ecc8a;
+    --info: #7b9ef7;
+    --sidebar-w: 240px;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 0;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13.5px;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+
+  .nav-item.active {
+    color: var(--accent);
+    background: rgba(79, 142, 247, 0.08);
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .user-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; }
+  .user-email { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .session-info { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-family: var(--mono); }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .page { display: none; padding: 32px 36px; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 28px; }
+  .page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+  .page-subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi-value { font-size: 26px; font-weight: 600; margin-top: 6px; font-family: var(--mono); letter-spacing: -1px; }
+  .kpi-value.danger { color: var(--danger); }
+  .kpi-value.warning { color: var(--warning); }
+  .kpi-value.info { color: var(--info); }
+  .kpi-value.success { color: var(--success); }
+
+  /* TABLES */
+  .table-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .table-title { font-size: 13px; font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(42, 48, 69, 0.5);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .badge-danger { background: rgba(232,93,93,0.12); color: var(--danger); }
+  .badge-warning { background: rgba(240,165,0,0.12); color: var(--warning); }
+  .badge-success { background: rgba(46,204,138,0.12); color: var(--success); }
+  .badge-info { background: rgba(123,158,247,0.12); color: var(--info); }
+  .badge-muted { background: rgba(107,116,148,0.12); color: var(--text-muted); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* SEARCH & FILTERS */
+  .filters { display: flex; gap: 10px; align-items: center; }
+  .search-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font);
+    min-width: 280px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  select.filter-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* LOADING */
+  .loading { color: var(--text-muted); font-size: 13px; padding: 32px; text-align: center; }
+
+  /* AMOUNT */
+  .amount { font-family: var(--mono); font-size: 13px; }
+  .amount.negative { color: var(--info); }
+  .amount.overdue { color: var(--danger); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    width: 560px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+  .modal-close {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 6px; }
+  .form-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .chart-title { font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+
+  /* DISTRIBUTION LIST */
+  .dist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(42,48,69,0.5);
+    font-size: 13px;
+  }
+  .dist-item:last-child { border-bottom: none; }
+  .dist-bar-wrap { flex: 1; margin: 0 12px; height: 4px; background: var(--border); border-radius: 2px; }
+  .dist-bar { height: 100%; border-radius: 2px; background: var(--accent); }
+
+  /* NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    z-index: 999;
+    display: none;
+    gap: 8px;
+    align-items: center;
+    max-width: 320px;
+  }
+  .toast.show { display: flex; }
+  .toast.success { border-color: var(--success); color: var(--success); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">Gestión Honorarios</div>
+    <div class="sidebar-subtitle">Régimen Especial</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
+        <rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+      </svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('honorarios')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 4h12M2 8h12M2 12h8"/>
+      </svg>
+      Honorarios
+    </div>
+    <div class="nav-item" onclick="showPage('clientes')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+      </svg>
+      Clientes
+    </div>
+    <div class="nav-item" onclick="showPage('contactos')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 2H4a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2z"/>
+        <circle cx="8" cy="7" r="2"/><path d="M4 14c0-2.2 1.8-4 4-4s4 1.8 4 4"/>
+      </svg>
+      Contactos
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-label">Usuario</div>
+    <div class="user-email"></div>
+    <div class="session-info" id="session-date"></div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title">Dashboard KPIs</div>
+      <div class="page-subtitle">Resumen del estado de honorarios pendientes</div>
+    </div>
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Pendiente</div><div class="kpi-value" id="kpi-pendiente">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Vencido</div><div class="kpi-value danger" id="kpi-vencido">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Cobros sin liquidar</div><div class="kpi-value info" id="kpi-cobros">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Clientes con saldo</div><div class="kpi-value warning" id="kpi-clientes">—</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 clientes por saldo vencido</div>
+        <div id="chart-top-clientes"><div class="loading">Cargando...</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Distribución por estado</div>
+        <div id="chart-distribucion"><div class="loading">Cargando...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HONORARIOS -->
+  <div class="page" id="page-honorarios">
+    <div class="page-header">
+      <div class="page-title">Gestión de Honorarios</div>
+      <div class="page-subtitle">Control de saldos pendientes</div>
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <div class="filters">
+          <input class="search-input" type="text" placeholder="Buscar por cliente, factura, CUPS..." id="search-honorarios" oninput="filtrarHonorarios()">
+          <select class="filter-select" id="filter-estado" onchange="filtrarHonorarios()">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Vencido">Vencido</option>
+            <option value="Cobro Sin Liquidar">Cobro sin liquidar</option>
+            <option value="Revisar">Revisar</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="document.getElementById('file-import').click()">Importar informe</button>
+          <input type="file" id="file-import" accept=".xlsx" style="display:none" onchange="importarHonorarios(this)">
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Asiento</th>
+            <th>Cliente</th>
+            <th>Factura</th>
+            <th>F. Asiento</th>
+            <th>F. Vencimiento</th>
+            <th>Importe</th>
+            <th>Saldo</th>
+            <th>Estado</th>
+            <th>Tipo</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-honorarios"><tr><td colspan="9" class="loading">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div class="page" id="page-clientes">
+    <div class="page-header">
+      <div class="page-title">Clientes</div>
+      <div class="page-subtitle">Vista agrupada por cliente con saldos pendientes</div>
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <input class="search-input" type="text" placeholder="Buscar por cliente o CIF..." id="search-clientes" oninput="filtrarClientes()">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Cuenta</th>
+            <th>Nombre cliente</th>
+            <th>Honorarios</th>
+            <th>Total pendiente</th>
+            <th>Total vencido</th>
+            <th>Cobros sin liq.</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-clientes"><tr><td colspan="6" class="loading">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONTACTOS -->
+  <div class="page" id="page-contactos">
+    <div class="page-header">
+      <div class="page-title">Contactos</div>
+      <div class="page-subtitle">Contactos asociados a clientes</div>
+    </div>
+    <div class="table-container">
+      <div class="table-header">
+        <input class="search-input" type="text" placeholder="Buscar por nombre, email o cliente..." id="search-contactos" oninput="filtrarContactos()">
+        <button class="btn btn-primary" onclick="abrirModalContacto()">+ Nuevo contacto</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Tipo</th>
+            <th>Cliente</th>
+            <th>Principal</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-contactos"><tr><td colspan="6" class="loading">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL NUEVO CONTACTO -->
+<div class="modal-overlay" id="modal-contacto">
+  <div class="modal">
+    <button class="modal-close" onclick="cerrarModalContacto()">✕</button>
+    <div class="modal-title">Nuevo contacto</div>
+    <div class="form-group">
+      <label class="form-label">Cliente</label>
+      <select class="form-input" id="form-cliente-id"><option value="">Selecciona cliente...</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre</label>
+      <input class="form-input" type="text" id="form-nombre" placeholder="Nombre del contacto">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" type="email" id="form-email" placeholder="email@empresa.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Teléfono</label>
+      <input class="form-input" type="text" id="form-telefono" placeholder="9XX XXX XXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <select class="form-input" id="form-tipo">
+        <option value="Administración">Administración</option>
+        <option value="Facturación">Facturación</option>
+        <option value="Compras">Compras</option>
+        <option value="Operaciones">Operaciones</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="cerrarModalContacto()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarContacto()">Guardar contacto</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:8000';
+let honorariosData = [];
+let clientesData = [];
+let contactosData = [];
+
+// SESSION DATE
+document.getElementById('session-date').textContent = 'Sesión: ' + new Date().toLocaleDateString('es-ES');
+
+// NAVIGATION
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'honorarios') loadHonorarios();
+  if (page === 'clientes') loadClientes();
+  if (page === 'contactos') loadContactos();
+}
+
+// FORMAT
+function fmt(n) {
+  if (n === null || n === undefined) return '—';
+  return new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('es-ES');
+}
+
+function estadoBadge(estado) {
+  const map = {
+    'Vencido': 'badge-danger',
+    'Pendiente': 'badge-success',
+    'Cobro Sin Liquidar': 'badge-info',
+    'Revisar': 'badge-warning',
+    'Desconocida': 'badge-muted'
+  };
+  return `<span class="badge ${map[estado] || 'badge-muted'}">${estado || '—'}</span>`;
+}
+
+// TOAST
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => t.className = 'toast', 3500);
+}
+
+// DASHBOARD
+async function loadDashboard() {
+  try {
+    const res = await fetch(`${API}/dashboard/resumen`);
+    const data = await res.json();
+    document.getElementById('kpi-pendiente').textContent = fmt(data.total_pendientes);
+    document.getElementById('kpi-vencido').textContent = fmt(data.total_vencidos);
+    document.getElementById('kpi-cobros').textContent = fmt(Math.abs(data.total_cobros_sin_liquidar));
+
+    // Top clientes por vencido
+    const totales = {};
+    data.distribucion.forEach(d => {
+      if (d.estado === 'Vencido') totales[d.cliente] = (totales[d.cliente] || 0) + d.total;
+    });
+    const top = Object.entries(totales).sort((a,b) => b[1]-a[1]).slice(0,10);
+    const maxVal = top[0]?.[1] || 1;
+    document.getElementById('chart-top-clientes').innerHTML = top.map(([nombre, total]) => `
+      <div class="dist-item">
+        <span style="font-size:11px;color:var(--text-muted);width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nombre}">${nombre.split(',')[0]}</span>
+        <div class="dist-bar-wrap"><div class="dist-bar" style="width:${(total/maxVal*100).toFixed(0)}%"></div></div>
+        <span class="amount overdue" style="font-size:11px;width:80px;text-align:right">${fmt(total)}</span>
+      </div>`).join('');
+
+    // Distribución por estado
+    const estados = {};
+    data.distribucion.forEach(d => {
+      if (d.total > 0) estados[d.estado] = (estados[d.estado] || 0) + d.total;
+    });
+    const total = Object.values(estados).reduce((a,b)=>a+b,0);
+    const colors = { Vencido: 'var(--danger)', Pendiente: 'var(--success)', Revisar: 'var(--warning)', 'Cobro Sin Liquidar': 'var(--info)' };
+    document.getElementById('chart-distribucion').innerHTML = Object.entries(estados).map(([estado, val]) => `
+      <div class="dist-item">
+        <span style="font-size:12px;width:120px">${estado}</span>
+        <div class="dist-bar-wrap"><div class="dist-bar" style="width:${(val/total*100).toFixed(0)}%;background:${colors[estado]||'var(--accent)'}"></div></div>
+        <span style="font-size:11px;color:var(--text-muted);width:70px;text-align:right">${(val/total*100).toFixed(1)}%</span>
+      </div>`).join('');
+
+    // KPI clientes con saldo
+    const conSaldo = new Set(data.distribucion.filter(d=>d.total>0).map(d=>d.cliente)).size;
+    document.getElementById('kpi-clientes').textContent = conSaldo;
+  } catch(e) {
+    showToast('Error cargando dashboard', 'error');
+  }
+}
+
+// HONORARIOS
+async function loadHonorarios() {
+  try {
+    const res = await fetch(`${API}/honorarios`);
+    honorariosData = await res.json();
+    renderHonorarios(honorariosData);
+  } catch(e) {
+    document.getElementById('tabla-honorarios').innerHTML = '<tr><td colspan="9" class="loading">Error cargando datos</td></tr>';
+  }
+}
+
+function renderHonorarios(data) {
+  const tbody = document.getElementById('tabla-honorarios');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="9" class="loading">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = data.map(h => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${h.asiento || '—'}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${h.cuenta_cliente}">${h.cuenta_cliente || '—'}</td>
+      <td style="font-family:var(--mono);font-size:12px">${h.factura || '—'}</td>
+      <td style="color:var(--text-muted)">${fmtDate(h.fecha_asiento)}</td>
+      <td style="color:${h.estado==='Vencido'?'var(--danger)':'var(--text-muted)'}">${fmtDate(h.fecha_vencimiento)}</td>
+      <td class="amount">${fmt(h.importe)}</td>
+      <td class="amount ${h.saldo<0?'negative':h.estado==='Vencido'?'overdue':''}">${fmt(h.saldo)}</td>
+      <td>${estadoBadge(h.estado)}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${h.tipo || '—'}</td>
+    </tr>`).join('');
+}
+
+function filtrarHonorarios() {
+  const q = document.getElementById('search-honorarios').value.toLowerCase();
+  const est = document.getElementById('filter-estado').value;
+  const filtered = honorariosData.filter(h =>
+    (!q || (h.cuenta_cliente||'').toLowerCase().includes(q) || (h.factura||'').toLowerCase().includes(q) || (h.asiento||'').toLowerCase().includes(q)) &&
+    (!est || h.estado === est)
+  );
+  renderHonorarios(filtered);
+}
+
+async function importarHonorarios(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    showToast('Importando...', 'success');
+    const res = await fetch(`${API}/honorarios/importar`, { method: 'POST', body: form });
+    const data = await res.json();
+    showToast(`Importados: ${data.insertados} | Duplicados: ${data.duplicados_omitidos}`, 'success');
+    loadHonorarios();
+  } catch(e) {
+    showToast('Error en la importación', 'error');
+  }
+  input.value = '';
+}
+
+// CLIENTES
+async function loadClientes() {
+  try {
+    const res = await fetch(`${API}/clientes/honorarios`);
+    clientesData = await res.json();
+    renderClientes(clientesData);
+  } catch(e) {
+    document.getElementById('tabla-clientes').innerHTML = '<tr><td colspan="6" class="loading">Error cargando datos</td></tr>';
+  }
+}
+
+function renderClientes(data) {
+  const tbody = document.getElementById('tabla-clientes');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin resultados</td></tr>'; return; }
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${c.cuenta_cliente}</td>
+      <td style="font-weight:500">${c.nombre}</td>
+      <td style="text-align:center;color:var(--text-muted)">${c.total_honorarios}</td>
+      <td class="amount">${fmt(c.total_pendiente)}</td>
+      <td class="amount overdue">${fmt(c.total_vencido)}</td>
+      <td class="amount negative">${c.cobros_sin_liquidar < 0 ? fmt(Math.abs(c.cobros_sin_liquidar)) : '—'}</td>
+    </tr>`).join('');
+}
+
+function filtrarClientes() {
+  const q = document.getElementById('search-clientes').value.toLowerCase();
+  renderClientes(clientesData.filter(c =>
+    (c.nombre||'').toLowerCase().includes(q) || (c.cuenta_cliente||'').toLowerCase().includes(q)
+  ));
+}
+
+// CONTACTOS
+async function loadContactos() {
+  try {
+    const [resC, resCli] = await Promise.all([
+      fetch(`${API}/contactos`),
+      fetch(`${API}/clientes`)
+    ]);
+    contactosData = await resC.json();
+    const clientes = await resCli.json();
+    renderContactos(contactosData);
+    const sel = document.getElementById('form-cliente-id');
+    sel.innerHTML = '<option value="">Selecciona cliente...</option>' +
+      clientes.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+  } catch(e) {
+    document.getElementById('tabla-contactos').innerHTML = '<tr><td colspan="6" class="loading">Error cargando datos</td></tr>';
+  }
+}
+
+function renderContactos(data) {
+  const tbody = document.getElementById('tabla-contactos');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="loading">Sin contactos registrados</td></tr>'; return; }
+  tbody.innerHTML = data.map(c => `
+    <tr>
+      <td style="font-weight:500">${c.nombre}</td>
+      <td style="color:var(--accent);font-size:12px">${c.email || '—'}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${c.telefono || '—'}</td>
+      <td>${c.tipo ? `<span class="badge badge-muted">${c.tipo}</span>` : '—'}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${c.cliente_nombre || '—'}</td>
+      <td>${c.principal ? '<span class="badge badge-success">Principal</span>' : '—'}</td>
+    </tr>`).join('');
+}
+
+function filtrarContactos() {
+  const q = document.getElementById('search-contactos').value.toLowerCase();
+  renderContactos(contactosData.filter(c =>
+    (c.nombre||'').toLowerCase().includes(q) ||
+    (c.email||'').toLowerCase().includes(q) ||
+    (c.cliente_nombre||'').toLowerCase().includes(q)
+  ));
+}
+
+function abrirModalContacto() {
+  document.getElementById('modal-contacto').classList.add('open');
+}
+
+function cerrarModalContacto() {
+  document.getElementById('modal-contacto').classList.remove('open');
+}
+
+async function guardarContacto() {
+  const body = {
+    cliente_id: parseInt(document.getElementById('form-cliente-id').value),
+    nombre: document.getElementById('form-nombre').value,
+    email: document.getElementById('form-email').value || null,
+    telefono: document.getElementById('form-telefono').value || null,
+    tipo: document.getElementById('form-tipo').value,
+    principal: false
+  };
+  if (!body.cliente_id || !body.nombre) { showToast('Cliente y nombre son obligatorios', 'error'); return; }
+  try {
+    const res = await fetch(`${API}/contactos`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (res.ok) {
+      showToast('Contacto guardado correctamente');
+      cerrarModalContacto();
+      loadContactos();
+    }
+  } catch(e) {
+    showToast('Error guardando contacto', 'error');
+  }
+}
+
+// INIT
+loadDashboard();
+</script>
+</body>
+</html>
