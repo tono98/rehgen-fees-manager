@@ -62,11 +62,27 @@ def generate_email(cuenta_cliente: str):
         raise HTTPException(status_code=404, detail="No se encontró un contacto principal para esta cuenta cliente")
 
     system_prompt = """Eres el departamento de administración de una empresa de representación energética.
-Redacta un email muy breve y directo en español de España preguntando a qué facturas corresponde un cobro recibido.
-Sigue exactamente este formato:
+Redacta un email muy breve y directo en español de España preguntando a qué facturas corresponden unos cobros recibidos.
+
+Si hay UN solo cobro, usa este formato:
 Buenas tardes,
 
-En fecha [fecha] hemos recibido un cobro por importe de [importe] en el que se refleja la siguiente descripción [descripcion], ¿podrían indicarnos a qué factura/facturas se corresponde?
+En fecha [fecha] hemos recibido un cobro por importe de [importe]€ en el que se refleja la siguiente descripción [descripcion], ¿podrían indicarnos a qué factura/facturas se corresponde?
+
+Muchas gracias
+
+Saludos,
+Departamento de Administración
+
+Si hay VARIOS cobros, usa este formato:
+Buenas tardes,
+
+Hemos recibido los siguientes cobros en los que se refleja la descripción indicada:
+
+- Fecha: [fecha] | Importe: [importe]€ | Descripción: [descripción]
+- Fecha: [fecha] | Importe: [importe]€ | Descripción: [descripción]
+
+¿Podrían indicarnos a qué factura o facturas corresponde cada uno de ellos?
 
 Muchas gracias
 
@@ -76,7 +92,7 @@ Departamento de Administración
 No añadas más texto, presentaciones ni despedidas elaboradas."""
 
     cobros_texto = "\n".join([
-        f"- Fecha: {c['fecha_asiento']} | Importe: {c['importe']}€ | Descripción: {c['descripcion']}"
+        f"- Fecha: {c['fecha_asiento']} | Importe: {abs(c['importe'])}€ | Descripción: {c['descripcion'] or 'Sin descripción'}"
         for c in cobros_sin_liquidar
     ])
 
