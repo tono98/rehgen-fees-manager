@@ -91,6 +91,9 @@
   .email-meta-value { font-size: 13px; color: var(--text); font-weight: 500; }
   .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(79,142,247,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .group-header td { background: var(--surface2); color: var(--text-muted); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+  .group-header .cups-tag { font-family: var(--mono); color: var(--accent); font-size: 12px; text-transform: none; letter-spacing: 0; }
+  .group-header .group-totals { float: right; display: flex; gap: 16px; font-family: var(--mono); text-transform: none; letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -415,18 +418,46 @@ async function abrirDetalleCliente(cuenta_cliente, nombre) {
   document.getElementById('detalle-kpi-cobros').textContent = fmt(Math.abs(cobros));
   document.getElementById('detalle-count').textContent = `${detalleRows.length} registro${detalleRows.length !== 1 ? 's' : ''}`;
 
-  document.getElementById('detalle-tabla').innerHTML = detalleRows.length
-    ? detalleRows.map(h => `<tr>
-        <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);white-space:nowrap">${h.asiento||'—'}</td>
-        <td style="font-family:var(--mono);font-size:11px;white-space:nowrap">${h.factura||'—'}</td>
-        <td style="color:var(--text-muted);white-space:nowrap">${fmtDate(h.fecha_asiento)}</td>
-        <td style="color:${h.estado==='Vencido'?'var(--danger)':'var(--text-muted)'};white-space:nowrap">${fmtDate(h.fecha_vencimiento)}</td>
-        <td class="amount" style="white-space:nowrap">${fmt(h.importe)}</td>
-        <td class="amount ${h.saldo<0?'negative':h.estado==='Vencido'?'overdue':''}" style="white-space:nowrap">${fmt(h.saldo)}</td>
-        <td>${estadoBadge(h.estado)}</td>
-        <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis" title="${h.tipo||''}">${h.tipo||'—'}</td>
-      </tr>`).join('')
-    : '<tr><td colspan="8" class="loading">Sin honorarios</td></tr>';
+  if (!detalleRows.length) {
+    document.getElementById('detalle-tabla').innerHTML = '<tr><td colspan="8" class="loading">Sin honorarios</td></tr>';
+    return;
+  }
+
+  // Agrupar por CUPS
+  const grupos = {};
+  detalleRows.forEach(h => {
+    const key = h.cups || 'Sin CUPS';
+    if (!grupos[key]) grupos[key] = [];
+    grupos[key].push(h);
+  });
+
+  const filaRow = h => `<tr>
+    <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);white-space:nowrap">${h.asiento||'—'}</td>
+    <td style="font-family:var(--mono);font-size:11px;white-space:nowrap">${h.factura||'—'}</td>
+    <td style="color:var(--text-muted);white-space:nowrap">${fmtDate(h.fecha_asiento)}</td>
+    <td style="color:${h.estado==='Vencido'?'var(--danger)':'var(--text-muted)'};white-space:nowrap">${fmtDate(h.fecha_vencimiento)}</td>
+    <td class="amount" style="white-space:nowrap">${fmt(h.importe)}</td>
+    <td class="amount ${h.saldo<0?'negative':h.estado==='Vencido'?'overdue':''}" style="white-space:nowrap">${fmt(h.saldo)}</td>
+    <td>${estadoBadge(h.estado)}</td>
+    <td style="font-size:12px;color:var(--text-muted);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis" title="${h.tipo||''}">${h.tipo||'—'}</td>
+  </tr>`;
+
+  document.getElementById('detalle-tabla').innerHTML = Object.entries(grupos).map(([cups, rows]) => {
+    const saldoTotal = rows.reduce((s, h) => s + (h.saldo || 0), 0);
+    const vencido = rows.filter(h => h.estado === 'Vencido').reduce((s, h) => s + (h.saldo || 0), 0);
+    return `
+      <tr class="group-header">
+        <td colspan="8">
+          <span class="cups-tag">${cups}</span>
+          <span style="margin-left:8px;color:var(--text-dim)">${rows.length} transacción${rows.length !== 1 ? 'es' : ''}</span>
+          <span class="group-totals">
+            ${vencido > 0 ? `<span style="color:var(--danger)">Vencido: ${fmt(vencido)}</span>` : ''}
+            <span>Saldo: ${fmt(saldoTotal)}</span>
+          </span>
+        </td>
+      </tr>
+      ${rows.map(filaRow).join('')}`;
+  }).join('');
 }
 
 function exportarDetalleExcel() {
