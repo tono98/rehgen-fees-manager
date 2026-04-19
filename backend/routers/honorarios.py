@@ -9,7 +9,7 @@ import numpy as np
 
 router = APIRouter()
 
-
+#Endpoint para obtener todos los honorarios
 @router.get("/honorarios")
 def read_honorarios():
     conn = get_connection()
@@ -20,6 +20,7 @@ def read_honorarios():
     conn.close()
     return honorarios
 
+# Endpoint IMPORTAR HONORARIOS desde Excel
 @router.post("/honorarios/importar")
 async def importar_honorarios(file: UploadFile = File(...)):
     # Leer el archivo Excel subido con IoBytesIO para manejarlo en memoria
@@ -38,6 +39,14 @@ async def importar_honorarios(file: UploadFile = File(...)):
     for honorario in honorarios_normalizados.to_dict(orient="records"):
 
         honorario = {k: (None if pd.isna(v) else v) for k, v in honorario.items()}
+
+        cursor.execute("""
+            INSERT IGNORE INTO clientes (cuenta_cliente,nombre)
+            VALUES (%s, %s)
+        """, (
+            honorario.get("cuenta_cliente"),
+            honorario.get("nombre_cliente")
+        ))
 
         cursor.execute("""
             INSERT IGNORE INTO honorarios (id, asiento, cuenta_cliente, factura, descripcion, fecha_asiento, fecha_vencimiento, importe, saldo, estado, cups, instalacion_id, created_at, created_by, tipo)
