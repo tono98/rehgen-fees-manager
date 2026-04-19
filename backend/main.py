@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from routers import honorarios
 from routers import clientes
 from routers import contactos
+from routers import dashboard
 
 app = FastAPI()
 
@@ -26,3 +27,6 @@ app.include_router(clientes.router)
 
 #Router para contactos
 app.include_router(contactos.router)
+
+#Router para dashboard
+app.include_router(dashboard.router)
