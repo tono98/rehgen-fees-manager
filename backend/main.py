@@ -5,6 +5,7 @@ from routers import clientes
 from routers import contactos
 from routers import dashboard
 from routers import instalaciones
+from routers import emails
 
 
 app = FastAPI()
@@ -35,3 +36,6 @@ app.include_router(dashboard.router)
 
 #Router para instalaciones
 app.include_router(instalaciones.router)
+
+#Router para emails
+app.include_router(emails.router)
