@@ -18,6 +18,16 @@
 # - Importe negativo → cobro sin liquidar
 
 import pandas as pd
+import re
+import os
+
+
+#Método para extraer CUPS de la descripción de la transacción, formato típico: "ESXXXXXX" 18 caracteres totales (2 letras + 18 dígitos)
+def extraer_cups(descripcion):
+    if pd.isna(descripcion):
+        return None
+    match = re.search(r"(ES\w{18})", descripcion)
+    return match.group(0) if match else None
 
 
 # método para determinar la tipología de un honorario según el importe y la fecha de vencimiento
@@ -95,6 +105,7 @@ def normalizar_informe(source):
                 "asiento": row[1] if pd.notna(row[1]) else None,
                 "factura": row[2] if pd.notna(row[2]) else None,
                 "descripcion": row[4] if pd.notna(row[4]) else None,
+                "cups": extraer_cups(row[4]) if pd.notna(row[4]) else None,
                 "fecha_vencimiento": pd.to_datetime(row[5]).normalize() if pd.notna(row[5]) else None,
                 "importe": row[7] if pd.notna(row[7]) else None,
                 "saldo": row[8] if pd.notna(row[8]) else None,
@@ -116,10 +127,13 @@ def normalizar_informe(source):
 # Ejemplo de uso
 # Archivo a normalizar en ruta de entrada C:\Users\brand\Desktop\proyecto python\honorarios_re\data\raw
 if __name__ == "__main__":
-    df_normalizado = normalizar_informe("C:\\Users\\brand\\Desktop\\proyecto python\\honorarios_re\\data\\raw\\informe_erp.xlsx")
-    print(df_normalizado.head())
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    input_path = os.path.join(base, "data", "raw", "informe_erp.xlsx")
+    output_path = os.path.join(base, "data", "output", "informe_normalizado.xlsx")
 # Almacenar el DataFrame normalizado en un nuevo Excel en ruta de salida C:\Users\brand\Desktop\proyecto python\honorarios_re\data\output
-    df_normalizado.to_excel("C:\\Users\\brand\\Desktop\\proyecto python\\honorarios_re\\data\\output\\informe_normalizado.xlsx", index=False)
+    df_normalizado = normalizar_informe(input_path)
+    print(df_normalizado.head())
+    df_normalizado.to_excel(output_path, index=False)
 
 # Este módulo se puede ejecutar de forma independiente para probar la normalización.
 # Luego se integrará en el backend para procesar los archivos subidos por el usuario.
