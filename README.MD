@@ -27,20 +27,22 @@ Backend for managing special regime energy fees (régimen especial). Built to au
 ```
 honorarios_re/
 ├── backend/
-│   ├── main.py          # FastAPI app initialization and middleware
-│   ├── database.py      # MySQL connectiogitn
-│   ├── models.py        # Pydantic models
-│   ├── normalize.py     # ERP Excel normalization logic
+│   ├── main.py             # FastAPI app initialization and middleware
+│   ├── database.py         # MySQL connection
+│   ├── models.py           # Pydantic models
+│   ├── normalize.py        # ERP Excel normalization logic
 │   └── routers/
 │       ├── __init__.py
-│       ├── honorarios.py   # Honorarios endpoints
-│       ├── dashboard.py    # Dashboard KPI endpoints (in progress)
-│       ├── clientes.py     # Client endpoints (in progress)
-│       └── contactos.py    # Contact endpoints (in progress)
+│       ├── honorarios.py   # Honorarios endpoints (list + import)
+│       ├── dashboard.py    # Dashboard KPI endpoints
+│       ├── clientes.py     # Client endpoints with grouped honorarios
+│       └── contactos.py    # Contact CRUD endpoints
+├── frontend/
+│   └── index.html          # Single page frontend (in progress)
 ├── data/
-│   ├── raw/             # Input ERP exports (gitignored)
-│   └── output/          # Normalized output files (gitignored)
-├── .env                 # Environment variables (gitignored)
+│   ├── raw/                # Input ERP exports (gitignored)
+│   └── output/             # Normalized output files (gitignored)
+├── .env                    # Environment variables (gitignored)
 └── requirements.txt
 ```
 
@@ -82,6 +84,14 @@ GROQ_API_KEY=your_groq_api_key
 | GET | `/` | Health check |
 | GET | `/honorarios` | List all transactions |
 | POST | `/honorarios/importar` | Import ERP Excel export with deduplication |
+| GET | `/clientes` | List all clients |
+| GET | `/clientes/{cuenta_cliente}` | Get client by account code |
+| GET | `/clientes/honorarios` | Clients with grouped honorarios totals |
+| GET | `/contactos` | List all contacts |
+| GET | `/contactos/buscar/{nombre_cliente}` | Search contacts by client name |
+| POST | `/contactos` | Create new contact |
+| GET | `/dashboard/resumen` | KPIs: total pending, overdue, unmatched payments |
+| GET | `/dashboard/honorarios/distribucion` | Distribution by client and status |
 
 ## Business rules
 
@@ -121,9 +131,9 @@ Transaction type is detected from the account entry (asiento) prefix:
 - [x] Automatic type and status classification
 - [x] Import endpoint with deduplication
 - [x] Router architecture
-- [ ] Dashboard endpoints (KPIs, distribution by status)
-- [ ] Client grouped view endpoints
-- [ ] Contact and installation management
+- [x] Dashboard KPI endpoints
+- [x] Client grouped view endpoints
+- [x] Contact CRUD endpoints
 - [ ] HTML/JS frontend (Figma design completed)
 - [ ] AI email generation endpoint (Groq)
 - [ ] Docker packaging for deployment
